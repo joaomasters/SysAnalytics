@@ -4,6 +4,7 @@ import { paginaInicial, RequerLogin, RequerPerfil } from '@/auth/RotasProtegidas
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ContaPage } from '@/pages/ContaPage'
 import { UsuariosPage } from '@/pages/UsuariosPage'
+import { IntegracoesPage } from '@/pages/IntegracoesPage'
 import { AlertasPage } from '@/pages/AlertasPage'
 import { CargaPage } from '@/pages/CargaPage'
 import { CargasPage } from '@/pages/CargasPage'
@@ -50,6 +51,7 @@ export default function App() {
             <Route path="/financeiro/dre" element={<DrePage />} />
             <Route path="/indicadores" element={<IndicadoresPage />} />
             <Route path="/configuracoes/usuarios" element={<UsuariosPage />} />
+            <Route path="/configuracoes/integracoes" element={<IntegracoesPage />} />
           </Route>
           <Route path="/clientes" element={<ClientesPage />} />
           <Route path="/clientes/:id" element={<ClienteDetalhePage />} />

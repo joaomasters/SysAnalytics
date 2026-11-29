@@ -896,3 +896,27 @@ export interface EventoSeguranca {
   ip: string | null
   criadoEm: string
 }
+
+// ---------------------------------------------------------------- integração SysFlex
+
+export interface IntegracaoSysflex {
+  empresaId: number
+  empresaNome: string
+  baseUrl: string
+  codigoEmpresa: string
+  ativa: boolean
+  cursor: number
+  registrosAplicados: number
+  ultimoSyncEm: string | null
+  ultimaMudancaEm: string | null
+  ultimoErro: string | null
+  criadaEm: string
+}
+
+export interface ConectarSysflexInput {
+  baseUrl: string
+  chave: string
+  adminNome: string
+  adminEmail: string
+  adminSenha: string
+}

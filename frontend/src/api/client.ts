@@ -70,6 +70,8 @@ import type {
   TituloDetalhe,
   TituloInput,
   TituloResumo,
+  IntegracaoSysflex,
+  ConectarSysflexInput,
 } from './types'
 
 export const http = axios.create({
@@ -158,6 +160,12 @@ export function mensagemDeErro(erro: unknown): string {
 }
 
 export const api = {
+  integracoesSysflex: async () => (await http.get<IntegracaoSysflex[]>('/integracoes/sysflex')).data,
+  conectarSysflex: async (dados: ConectarSysflexInput) => (await http.post<IntegracaoSysflex>('/integracoes/sysflex', dados)).data,
+  ativarSysflex: async (empresaId: number, ativa: boolean) => {
+    await http.patch(`/integracoes/sysflex/${empresaId}`, { ativa })
+  },
+
   trocarSenha: async (senhaAtual: string, novaSenha: string) =>
     (await http.post<LoginResposta>('/auth/senha', { senhaAtual, novaSenha })).data,
 
