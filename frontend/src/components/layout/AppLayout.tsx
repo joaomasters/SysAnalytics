@@ -20,8 +20,7 @@ import {
   Search,
   Target,
   Users,
-  X,
-} from 'lucide-react'
+  X, PlugZap } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import type { Perfil } from '@/api/types'
@@ -87,6 +86,7 @@ const GRUPOS: GrupoNav[] = [
     titulo: 'Administração',
     itens: [
       { to: '/configuracoes/usuarios', rotulo: 'Usuários e acessos', Icone: UserCog, perfis: ['GESTOR', 'ADMIN'] },
+      { to: '/configuracoes/integracoes', rotulo: 'Integrações', Icone: PlugZap, perfis: ['ADMIN'] },
       { to: '/conta', rotulo: 'Minha conta', Icone: KeyRound },
     ],
   },

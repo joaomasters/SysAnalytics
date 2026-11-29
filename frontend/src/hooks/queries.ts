@@ -1,5 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api/client'
+
+/** Telas alimentadas pelo SysFlex se atualizam sozinhas: a integração traz as mudanças a cada poucos segundos. */
+const AO_VIVO = 15_000
 import type {
   UsuarioInput,
   CargaInput,
@@ -51,6 +54,7 @@ export function useKpis(granularidade: Granularidade) {
     queryKey: queryKeys.kpis(granularidade),
     queryFn: () => api.kpis(granularidade),
     placeholderData: keepPreviousData, // evita "piscar" ao trocar o filtro temporal
+    refetchInterval: AO_VIVO,
   })
 }
 
@@ -353,11 +357,12 @@ export function useReceber(filtros: FiltrosReceber) {
     queryKey: ['receber', 'lista', filtros] as const,
     queryFn: () => api.receber(filtros),
     placeholderData: keepPreviousData,
+    refetchInterval: AO_VIVO,
   })
 }
 
 export function useReceberResumo() {
-  return useQuery({ queryKey: ['receber', 'resumo'] as const, queryFn: () => api.receberResumo() })
+  return useQuery({ queryKey: ['receber', 'resumo'] as const, queryFn: () => api.receberResumo(), refetchInterval: AO_VIVO })
 }
 
 export function useTituloReceber(id: number) {
@@ -486,11 +491,12 @@ export function useFluxoCaixa(filtros: FiltrosFluxo) {
     queryKey: ['fluxo', filtros] as const,
     queryFn: () => api.fluxoCaixa(filtros),
     placeholderData: keepPreviousData,
+    refetchInterval: AO_VIVO,
   })
 }
 
 export function useDre(ano: number) {
-  return useQuery({ queryKey: ['dre', ano] as const, queryFn: () => api.dre(ano), placeholderData: keepPreviousData })
+  return useQuery({ queryKey: ['dre', ano] as const, queryFn: () => api.dre(ano), placeholderData: keepPreviousData, refetchInterval: AO_VIVO })
 }
 
 // ---------------------------------------------------------------- logística
@@ -603,3 +609,25 @@ export const useAtualizarUsuario = () => useMutacaoUsuario(({ id, dados }: { id:
 export const useDefinirUsuarioAtivo = () => useMutacaoUsuario(({ id, ativo }: { id: number; ativo: boolean }) => api.definirUsuarioAtivo(id, ativo))
 export const useRedefinirSenhaUsuario = () => useMutacaoUsuario((id: number) => api.redefinirSenhaUsuario(id))
 export const useDesbloquearUsuario = () => useMutacaoUsuario((id: number) => api.desbloquearUsuario(id))
+
+// ---------------------------------------------------------------- integração SysFlex
+
+export function useIntegracoesSysflex() {
+  return useQuery({ queryKey: ['integracoes', 'sysflex'] as const, queryFn: () => api.integracoesSysflex(), refetchInterval: 5_000 })
+}
+
+export function useConectarSysflex() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (dados: import('@/api/types').ConectarSysflexInput) => api.conectarSysflex(dados),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['integracoes', 'sysflex'] }),
+  })
+}
+
+export function useAtivarSysflex() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ empresaId, ativa }: { empresaId: number; ativa: boolean }) => api.ativarSysflex(empresaId, ativa),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['integracoes', 'sysflex'] }),
+  })
+}

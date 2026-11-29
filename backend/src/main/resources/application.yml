@@ -60,6 +60,12 @@ crm:
     cron: "0 0 6 * * *"
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  integracao:
+    # AES da chave de API do SysFlex guardada no banco. Em produção SEMPRE definir CRM_INTEGRACAO_SEGREDO (32+ caracteres).
+    segredo: ${CRM_INTEGRACAO_SEGREDO:dev-only-integracao-troque-em-producao-0123456789}
+  sysflex:
+    sincronizar: ${CRM_SYSFLEX_SINCRONIZAR:true}
+    intervalo-ms: ${CRM_SYSFLEX_INTERVALO_MS:5000}   # de quanto em quanto tempo busca mudanças no SysFlex
 
 springdoc:
   swagger-ui:
