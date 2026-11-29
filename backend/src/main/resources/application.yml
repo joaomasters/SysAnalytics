@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${PORT:8080}   # o Railway informa a porta em PORT
 
 spring:
   application:
@@ -39,7 +39,10 @@ spring:
     username: ${RABBIT_USER:crm}
     password: ${RABBIT_PASSWORD:crm}
     listener:
+      direct:
+        auto-startup: ${CRM_MENSAGERIA:true}
       simple:
+        auto-startup: ${CRM_MENSAGERIA:true}   # false: não conecta no RabbitMQ (sem alertas de inatividade)
         default-requeue-rejected: false   # mensagens que falham vão para a DLX
         retry:
           enabled: true
@@ -48,6 +51,13 @@ spring:
           multiplier: 2
 
 crm:
+  mensageria:
+    enabled: ${CRM_MENSAGERIA:true}
+  admin-inicial:
+    # Primeiro acesso em produção (seed desligado): cria a empresa de administração e este ADMIN,
+    # só se não houver nenhum usuário. A senha é temporária: o sistema pede a troca no primeiro login.
+    email: ${CRM_ADMIN_INICIAL_EMAIL:}
+    senha: ${CRM_ADMIN_INICIAL_SENHA:}
   seed:
     enabled: ${CRM_SEED_ENABLED:true}     # DESLIGAR fora de desenvolvimento
     senha-padrao: ${CRM_SEED_SENHA:Trocar@123}
@@ -73,6 +83,9 @@ springdoc:
     operations-sorter: method
 
 management:
+  health:
+    rabbit:
+      enabled: ${CRM_MENSAGERIA:true}
   endpoints:
     web:
       exposure:
