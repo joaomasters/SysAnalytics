@@ -26,9 +26,14 @@ public class AnaliseInatividadeService {
     private final Job analiseInatividadeJob;
     private final EmpresaRepository empresaRepository;
 
+    /** Sem RabbitMQ (CRM_MENSAGERIA=false) a análise não roda: os alertas dependem da fila. */
+    @org.springframework.beans.factory.annotation.Value("${crm.mensageria.enabled:true}")
+    private boolean mensageria;
+
     /** Execução agendada (cron configurável em crm.inatividade.cron). */
     @Scheduled(cron = "${crm.inatividade.cron}")
     public void execucaoAgendada() {
+        if (!mensageria) return;
         List<Empresa> empresas = empresaRepository.findByAtivaTrue();
         log.info("Execução agendada da análise de inatividade para {} empresa(s)", empresas.size());
         for (Empresa empresa : empresas) {
@@ -46,6 +51,9 @@ public class AnaliseInatividadeService {
      * Sincronizado para evitar duas análises em paralelo no piloto.
      */
     public synchronized ExecucaoJobResponse executar(String origem, Long empresaId) {
+        if (!mensageria) {
+            throw new IllegalArgumentException("Os alertas de inatividade estão desligados neste ambiente (CRM_MENSAGERIA=false).");
+        }
         JobParameters params = new JobParametersBuilder()
                 .addLong("empresaId", empresaId)
                 .addLocalDate("dataReferencia", LocalDate.now())
